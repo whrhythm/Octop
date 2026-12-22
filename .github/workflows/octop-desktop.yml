@@ -80,6 +80,16 @@ jobs:
           cache: npm
           cache-dependency-path: dashboard/package-lock.json
 
+      # 小智品牌分支专用：uv 仅提供 apply-branding.sh 的 Pillow 图标生成环境
+      - uses: astral-sh/setup-uv@v7
+        with:
+          enable-cache: false
+
+      # 品牌覆盖（logo/产品名/favicon/PWA 图标/空态吉祥物）在构建前套用，
+      # dashboard artifact 随之下发给所有平台 job 打进 wheel。上游 main 无此步骤。
+      - name: Apply branding overlay
+        run: bash ./.branding/apply-branding.sh --no-build
+
       - name: Build frontend → src/octop/dashboard
         run: make build-frontend
 
