@@ -411,6 +411,29 @@ if os.path.exists(wf):
         desktop_count += 1
         desktop_files.append(".github/workflows/octop-desktop.yml")
 
+# --- 6d. built-in browser default start URL -> self-hosted airouter ---
+# Exact quoted-literal match: only the bare homepage constants (DEFAULT_START_URL
+# / DEFAULT_URL) are replaced; functional links such as
+# "https://cloud.tencent.com/document/..." keep their paths untouched.
+HOME_URL_OLD = '"https://cloud.tencent.com"'
+HOME_URL_NEW = '"https://airouter.cognitoaigo.com"'
+url_count = 0
+url_files = []
+for root, dirs, files in os.walk(src_root):
+    dirs[:] = [d for d in dirs if d not in ("node_modules", "dist")]
+    for fn in files:
+        if not fn.endswith((".ts", ".tsx")):
+            continue
+        p = os.path.join(root, fn)
+        with open(p) as f:
+            content = f.read()
+        if HOME_URL_OLD in content:
+            content = content.replace(HOME_URL_OLD, HOME_URL_NEW)
+            with open(p, "w", newline="\n") as f:
+                f.write(content)
+            url_count += 1
+            url_files.append(p.replace(target + "/", ""))
+
 # --- report ---
 print("[branding-text] locale JSON 值替换:")
 for path, count, samples in report:
@@ -423,6 +446,9 @@ for loc, old, new in tsx_samples:
 print(f"[branding-text] desktop/workflow 文件: {desktop_count} 个")
 for df in desktop_files[:10]:
     print(f"    {df}")
+print(f"[branding-text] 浏览器默认首页 URL: {url_count} 个文件")
+for uf in url_files:
+    print(f"    {uf}")
 
 # --- residual warning (informational) ---
 residual = 0
