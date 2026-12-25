@@ -204,16 +204,34 @@ if os.path.isdir(os.path.dirname(icon_png)):
 EOF
 
 # 5. Product name in HTML / offline page / manifest (zh name).
-IDX="$TARGET/dashboard/index.html"
-sed -i "s|<title>Octop</title>|<title>${BRAND_NAME_ZH}</title>|" "$IDX"
-sed -i "s|name=\"apple-mobile-web-app-title\" content=\"Octop\"|name=\"apple-mobile-web-app-title\" content=\"${BRAND_NAME_ZH}\"|" "$IDX"
-sed -i "s|alt=\"Octop\"|alt=\"${BRAND_NAME_ZH}\"|g" "$IDX"
-sed -i "s|<title>Octop — 离线中</title>|<title>${BRAND_NAME_ZH} — 离线中</title>|" \
-  "$PUB/offline.html"
-python3 - "$PUB/manifest.json" "$BRAND_NAME_ZH" <<'EOF'
+#    Pure python, no `sed -i`: GNU and BSD sed disagree on `-i` and the macOS
+#    runners ship BSD sed ("sed: -I or -i may not be used with stdin").
+python3 - "$TARGET" "$BRAND_NAME_ZH" <<'EOF'
 import json, sys
 
-path, name = sys.argv[1], sys.argv[2]
+target, name = sys.argv[1], sys.argv[2]
+
+
+def sub_file(path: str, pairs: list) -> None:
+    with open(path) as f:
+        content = f.read()
+    for old, new in pairs:
+        content = content.replace(old, new)
+    with open(path, "w", newline="\n") as f:
+        f.write(content)
+
+
+sub_file(f"{target}/dashboard/index.html", [
+    ("<title>Octop</title>", f"<title>{name}</title>"),
+    ('name="apple-mobile-web-app-title" content="Octop"',
+     f'name="apple-mobile-web-app-title" content="{name}"'),
+    ('alt="Octop"', f'alt="{name}"'),
+])
+sub_file(f"{target}/dashboard/public/offline.html", [
+    ("<title>Octop — 离线中</title>", f"<title>{name} — 离线中</title>"),
+])
+
+path = f"{target}/dashboard/public/manifest.json"
 with open(path) as f:
     d = json.load(f)
 d["name"] = name
