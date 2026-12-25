@@ -134,7 +134,10 @@ open(vert_white, "w").write(vert)
 EOF
 
 # 4. Raster images via Pillow (PWA tiles + mascot family + desktop app icons).
-uv run --no-project --with pillow python3 - "$SRC" \
+# NOTE: invoke `python` (not `python3`) — on Windows runners the uv ephemeral
+# env only ships python.exe, and a bare python3 would resolve to a system
+# interpreter without pillow (ModuleNotFoundError: PIL).
+uv run --no-project --with pillow python - "$SRC" \
   "$PUB/pwa-192.png" "$PUB/pwa-512.png" "$PUB/apple-touch-icon.png" \
   "$PUB/octop-mascot-empty.png" "$PUB/octop-mascot-peek.webp" \
   "$PUB/octop-mascot-type.webp" "$PUB/octop-mascot-tasks.png" \
