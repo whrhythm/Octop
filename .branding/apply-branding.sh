@@ -19,6 +19,12 @@
 #   BRAND_NAME     legacy alias, forces both (default unset)
 set -euo pipefail
 
+# Windows runners default python file I/O + stdio to legacy code pages
+# (cp1252/GBK); the brand name contains CJK. Force UTF-8 mode for every
+# python invocation below (PEP 540/541, inherited by `uv run` children).
+export PYTHONUTF8=1
+export PYTHONIOENCODING=utf-8
+
 KIT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SRC="$KIT/xiaozhi-mark.png"
 if [[ -n "${BRAND_NAME:-}" ]]; then
