@@ -209,7 +209,7 @@ with open(path) as f:
     d = json.load(f)
 d["name"] = name
 d["short_name"] = name
-with open(path, "w") as f:
+with open(path, "w", newline="\n") as f:
     json.dump(d, f, ensure_ascii=False, indent=2)
     f.write("\n")
 EOF
@@ -289,7 +289,7 @@ def rebrand_json(path: str) -> int:
 
     data = walk2(data, "")
     if count:
-        with open(path, "w") as f:
+        with open(path, "w", newline="\n") as f:
             json.dump(data, f, ensure_ascii=False, indent=indent)
             f.write("\n")
         report.append((path.replace(target + "/", ""), count, samples))
@@ -347,7 +347,7 @@ for root, dirs, files in os.walk(src_root):
                     tsx_samples.append((p.replace(target + "/", "") + ":" + str(i + 1),
                                         line.strip()[:80], new.strip()[:80]))
         if changed:
-            with open(p, "w") as f:
+            with open(p, "w", newline="\n") as f:
                 f.writelines(lines)
 
 # --- 6c. desktop exact-literal table (source + tests + workflow) ---
@@ -385,7 +385,7 @@ for base_dir in (f"{target}/desktop/src",):
             for old, new in DESKTOP_REPL:
                 content = content.replace(old, new)
             if content != orig:
-                with open(p, "w") as f:
+                with open(p, "w", newline="\n") as f:
                     f.write(content)
                 desktop_count += 1
                 desktop_files.append(p.replace(target + "/", ""))
@@ -397,7 +397,7 @@ if os.path.exists(wf):
     orig = content
     content = content.replace("Octop-desktop-", "Xiaozhi-desktop-")
     if content != orig:
-        with open(wf, "w") as f:
+        with open(wf, "w", newline="\n") as f:
             f.write(content)
         desktop_count += 1
         desktop_files.append(".github/workflows/octop-desktop.yml")

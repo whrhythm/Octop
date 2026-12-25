@@ -166,12 +166,6 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # 小智品牌分支专用：desktop 源码/测试/配置的文案与 productName 覆盖
-      # （dashboard 资产由 frontend job 的 artifact 携带，此处主要服务
-      # typecheck/test/electron-vite/electron-builder 与 wheel 内后端 i18n）
-      - name: Apply branding overlay
-        run: bash ./.branding/apply-branding.sh --no-build
-
       - name: Read package version
         run: |
           set -euo pipefail
@@ -188,6 +182,12 @@ jobs:
         with:
           enable-cache: true
           python-version: "3.12"
+
+      # 小智品牌分支专用：desktop 源码/测试/配置与后端 i18n 的文案覆盖。
+      # 必须在 wheel 打包与 pnpm typecheck/test/build 之前生效；且必须位于
+      # setup-uv 之后——脚本的图标生成依赖 `uv run --with pillow`。
+      - name: Apply branding overlay
+        run: bash ./.branding/apply-branding.sh --no-build
 
       # GitHub Cache outages must not fail the build — PBS download is cheap enough.
       - name: Cache python-build-standalone downloads
